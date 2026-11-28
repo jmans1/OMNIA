@@ -1,0 +1,14 @@
+app_name = "OMNIA"
+version = "0.1.0"
+default_provider = "gemini"
+default_model = "gemini-3.5-flash-lite"
+fallback_providers = []
+context_window_messages = 12
+
+[provider_models]
+gemini = "gemini-3.5-flash-lite"
+openai = "gpt-6-luna"
+claude = "claude-sonnet-5"
+deepseek = "deepseek-flash"
+kimi = "kimi-k3.1-pro"
+grok = "grok-4.7"

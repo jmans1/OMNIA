@@ -1,0 +1,16 @@
+/target/
+dist/
+/.cargo/target/
+
+# Local credentials and data
+.env
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

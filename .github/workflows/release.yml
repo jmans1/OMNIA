@@ -1,0 +1,79 @@
+name: Build and publish release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            asset: windows-x86_64
+          - os: ubuntu-latest
+            asset: linux-x86_64
+          - os: macos-15
+            asset: macos-aarch64
+          - os: macos-15-intel
+            asset: macos-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Run tests
+        run: cargo test --locked
+      - name: Build release binary
+        run: cargo build --release --locked
+      - name: Package Windows release
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP 'omnia-release'
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          New-Item -ItemType Directory -Path 'dist' -Force | Out-Null
+          Copy-Item 'target/omnia-build/release/omnia.exe' $stage
+          Copy-Item 'config.toml', 'README.md', 'LICENSE', 'install.ps1' $stage
+          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath 'dist/omnia-windows-x86_64.zip' -Force
+      - name: Package Unix release
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          stage="$RUNNER_TEMP/omnia-${{ matrix.asset }}"
+          mkdir -p "$stage" dist
+          cp target/omnia-build/release/omnia "$stage/omnia"
+          cp config.toml README.md LICENSE install.sh "$stage/"
+          chmod +x "$stage/omnia" "$stage/install.sh"
+          tar -czf "dist/omnia-${{ matrix.asset }}.tar.gz" -C "$RUNNER_TEMP" "omnia-${{ matrix.asset }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.asset }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create SHA-256 checksums
+        run: cd dist && sha256sum *.zip *.tar.gz > SHA256SUMS
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/SHA256SUMS
