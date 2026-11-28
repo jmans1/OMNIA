@@ -5,6 +5,7 @@ OMNIA is a Rust-based unified AI gateway with a Ratatui and Crossterm terminal c
 > OMNIA 0.1.0 is a terminal chat gateway. It does not yet inspect or edit project files or run shell commands like a coding agent.
 
 - [Download and installation guide (Turkish)](docs/INDIRME_KURULUM.md)
+- [Download and installation guide (English)](docs/INSTALLATION.md)
 - [User guide (Turkish)](docs/KULLANIM.md)
 - [User guide (English)](docs/USER_GUIDE.md)
 - [Coding-agent architecture proposal](docs/KOD_AJANI_TASARIMI.md)
